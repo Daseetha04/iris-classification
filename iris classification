@@ -1,0 +1,63 @@
+# iris_classification.py
+
+# 🌸 Iris Flower Classification using Logistic Regression
+
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+
+# Load the Iris dataset
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = iris.target
+df['species'] = df['species'].map({0: 'setosa', 1: 'versicolor', 2: 'virginica'})
+
+# Display first few rows
+print("🔹 First 5 rows:")
+print(df.head())
+
+# Class distribution
+print("\n🔹 Class Distribution:")
+print(df['species'].value_counts())
+
+# Pairplot
+sns.pairplot(df, hue='species')
+plt.suptitle("Iris Dataset - Pairplot", y=1.02)
+plt.show()
+
+# Features and target
+X = df[iris.feature_names]
+y = df['species']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train model
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+
+# Accuracy
+accuracy = accuracy_score(y_test, y_pred)
+print(f"\n✅ Accuracy: {accuracy:.2f}")
+
+# Classification report
+print("\n📘 Classification Report:")
+print(classification_report(y_test, y_pred))
+
+# Confusion matrix
+conf_mat = confusion_matrix(y_test, y_pred)
+sns.heatmap(conf_mat, annot=True, fmt='d', cmap='Blues',
+            xticklabels=iris.target_names,
+            yticklabels=iris.target_names)
+plt.title("Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
